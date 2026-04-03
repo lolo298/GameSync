@@ -12,6 +12,7 @@ type Game = {
 function App() {
   const [appLoaded, setAppLoaded] = useState(false);
   const [games, setGames] = useState<Game[]>([]);
+  const [query, setQuery] = useState("");
 
   async function init() {
     const g = (await invoke("get_installed_games")) as Game[];
@@ -35,8 +36,11 @@ function App() {
     <main className="container">
       <h1>Welcome to Tauri + React</h1>
       <button onClick={() => resetApp()}>Reset app state</button>
+      <input type="text" value={query} onChange={(e) => setQuery(e.target.value)} />
       <div>
-        {games.map((game) => (
+        {games.
+        filter((game) => game.name.toLowerCase().includes(query.toLowerCase()))
+        .map((game) => (
           <div key={game.id}>
             <h2>{game.name}</h2>
             <p>Path: {game.path}</p>
