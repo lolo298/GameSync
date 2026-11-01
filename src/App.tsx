@@ -13,15 +13,18 @@ function App() {
   const [appLoaded, setAppLoaded] = useState(false);
   const [games, setGames] = useState<Game[]>([]);
   const [query, setQuery] = useState("");
+  const [initRunning, setInitRunning] = useState(false);
 
   async function init() {
+    setInitRunning(true);
     const g = (await invoke("get_installed_games")) as Game[];
     console.log(g);
     setGames(g);
+    setInitRunning(false);
   }
 
   useEffect(() => {
-    if (!appLoaded) {
+    if (!appLoaded && !initRunning) {
       init();
       setAppLoaded(true);
     }
@@ -41,14 +44,31 @@ function App() {
         {games.
         filter((game) => game.name.toLowerCase().includes(query.toLowerCase()))
         .map((game) => (
-          <div key={game.id}>
-            <h2>{game.name}</h2>
-            <p>Path: {game.path}</p>
-            <p>Install Type: {game.install_type}</p>
-          </div>
+          <Game key={game.id} game={game} />
         ))}
       </div>
     </main>
+  );
+}
+
+function Game({game}: {game: Game}) {
+  const [savePath, setSavePath] = useState<string | null>(null);
+
+  useEffect(() => {
+    async function fetchSavePath() {
+      const path = await invoke("get_game_saves", { game });
+      setSavePath(path as string);
+    }
+    fetchSavePath();
+  }, [game]);
+
+  return (
+    <div>
+      <h2>{game.name}</h2>
+      <p>Path: {game.path}</p>
+      <p>Install Type: {game.install_type}</p>
+      <p>Save Path: {savePath || "Loading..."}</p>
+    </div>
   );
 }
 
